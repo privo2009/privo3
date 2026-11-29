@@ -301,17 +301,28 @@ do
 	ChallengeService.applyDamage(p, Vector3.zero, BigNum.new(1, 200))
 	ChallengeService.advance(p, "test")
 	ChallengeService.abandonRun(p)
-	ChallengeService.economyHooks = function() end :: any -- 던지는 고리 — 런은 그대로 가야 한다
+	-- 던지는 고리 — 런은 그대로 가야 한다. 모양은 진짜 고리(함수 3개)와 같고 함수가 던진다(#53 — 전에는 함수 하나를 넣어
+	-- "index function" 경고가 출력 창에 남았다). 경고는 _deps.warnHook으로 받아 출력 창에 남기지 않는다
+	local function throwHook()
+		error("테스트용 고리 오류")
+	end
+	ChallengeService.economyHooks = { onStageEnter = throwHook, onBlocksDestroyed = throwHook, onRunEnded = throwHook }
+	local savedWarn = ChallengeService._deps.warnHook
+	local hookWarns = {}
+	ChallengeService._deps.warnHook = function(message: string)
+		table.insert(hookWarns, message)
+	end
 	local okThrow = pcall(function()
 		ChallengeService.startRun(p, 1)
 		ChallengeService.abandonRun(p)
 	end)
+	ChallengeService._deps.warnHook = savedWarn
 	ChallengeService.economyHooks = savedHooks
 	ChallengeService._deps.returnToSpawn = savedReturn
 	local blocks = StageConfig.getBlockCount(1)
 	check("고리: 시작 · 깨짐(깨진 블록 자리 전부) · 진행 · 끝 순서로 부른다", calls[1] == "enter:1:start" and calls[2] == "broken:1:" .. blocks
 		and calls[3] == "enter:2:advance" and calls[4] == "end:abandon", table.concat(calls, ","))
-	check("고리: 고리가 던져도 런은 그대로(pcall)", okThrow)
+	check("고리: 고리가 던져도 런은 그대로(pcall)", okThrow and #hookWarns == 2, table.concat(hookWarns, " | "))
 end
 
 print(string.format("[OreDropServiceTests] %d passed, %d failed", passed, failed))

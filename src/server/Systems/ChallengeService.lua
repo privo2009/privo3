@@ -220,6 +220,10 @@ local runs: { [Player]: RunState } = {}
 -- 가짜 함수를 탄다.
 ChallengeService._deps = {
 	returnToSpawn = ArenaService.returnToSpawn,
+	-- 경제 고리 오류 알림(#53). 테스트가 "던지는 고리"를 잴 때 바꿔 끼워 줄을 받는다 — 출력 창에 테스트 경고가 남지 않게
+	warnHook = function(message: string)
+		warn(message)
+	end,
 }
 
 -- 경제 고리(지시서 #32). Bootstrap이 OreDropService를 건다(테스트 · 고리 없는 서버는 nil — 그대로 돈다). 고리는 판정에 끼어들지 않는다(런 · 보상 · 타이머는 그대로) — 드롭 · 가방 · 코인 · 대장간 열림만 따라 한다.
@@ -241,7 +245,7 @@ local function callHook(name: string, ...)
 		hooks[name](table.unpack(args, 1, args.n))
 	end)
 	if not ok then
-		warn(string.format("[ChallengeService] 새 경제 고리 %s 오류(런은 그대로): %s", name, tostring(err)))
+		ChallengeService._deps.warnHook(string.format("[ChallengeService] 새 경제 고리 %s 오류(런은 그대로): %s", name, tostring(err)))
 	end
 end
 

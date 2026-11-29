@@ -40,10 +40,10 @@
       "key": "blox2x",
       "id": 2054262102,
       "name": "x2 Blox",
-      "description": "",
+      "description": "All Blox rewards are doubled.",
       "price": 199,
       "forSale": true,
-      "_note": "#52: Strings en '2x Blox when you claim'은 Roblox 텍스트 필터가 ####로 가려 빈칸으로 되돌림 — 문구는 사람 결정"
+      "_note": "#53: 대시보드만 다른 문구 — Strings en '2x Blox when you claim'은 Roblox 텍스트 필터에 걸렸다(#52)"
     },
     {
       "key": "hatch3x",
