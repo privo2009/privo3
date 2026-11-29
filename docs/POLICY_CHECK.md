@@ -99,7 +99,8 @@ R4 제한 유저  ArePaidRandomItemsRestricted가 true면 로벅스 · 로벅스
 
 #35 코드 목록(원본 `EconomyV2Config.RESTRICTED_RANDOM_PASSES` — 제한 유저에게: 로벅스 탭 줄 없음 · 구매 요청 restricted ·
 보유해도 효과 없음): bigBag(큰 가방) · instantCraft(즉시 제작) · tripleCraft(트리플 제작) · instantHatch(즉시 부화) · hatch3x(Triple Hatch).
-행운 상품(paidRandom)은 기존 경로 그대로. 새 패스 4개는 ID가 nil이면 누구에게도 안 보인다(사람 등록 대기 — DASHBOARD_PRODUCTS 4절).
+행운 상품(paidRandom)은 기존 경로 그대로. 새 패스 4개는 #51(2026-11-29)에 등록됐다 — 제한 아님은 로벅스 탭에 4줄이 보이고,
+제한 흉내(TEST_PAID_RANDOM_RESTRICTED)에서는 4개 · Triple Hatch · 행운 상품이 빠졌다(Play 확인 — 남은 줄: 계단 · 포션 2 · 게임패스 8).
 제작 · 교환 · 부화(코인)는 제한 유저에게도 보인다(무료 랜덤). 테스트 `PetV2Tests` · `RobuxShopTests` · `PaidRandomPolicyTests`.
 #37 Play(2026-11-25 · floor9 · `TEST_PAID_RANDOM_RESTRICTED`): 로벅스 탭 17줄 → 11줄 — 숨김 Luck Potion · Potion Bundle · Triple Hatch ·
 x2 Pet Luck · x10 Aura Luck · x10 Title Luck. 펫 창 3마리 부화 버튼은 보이되 눌리지 않는다. x2 Rebirths는 #37에서 지워 어느 쪽에도 없다

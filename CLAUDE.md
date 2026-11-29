@@ -1,6 +1,6 @@
 # privo3 — Roblox 방치형 블록 파괴 게임
 
-문서 갱신: 2026-11-29 (지시서 #50 — 제한 지역 자동 진행 줍기 되돌림 · 알 4 해금 25층 클리어 확정)
+문서 갱신: 2026-11-29 (지시서 #51 — 상품 Open Cloud API 도구 · 새 8개 등록) · 2026-11-29 (지시서 #50 — 제한 지역 자동 진행 줍기 되돌림 · 알 4 해금 25층 클리어 확정)
 
 ## 개요
 힘을 키워 거대 블록을 부수고, 20초 챌린지로 블럭스를 획득하는
@@ -58,7 +58,7 @@ ServerPackages/ → Wally 패키지 (직접 수정 금지)
 | `docs/UI_ASSET_SPEC.md` | 디자인 담당용 에셋 제작 규격 (크기, 9-slice, hex) |
 | `docs/UI_HANDOFF.md` | 인계 절차, 배치 명세 템플릿, 검증 관문 G1~G4 |
 | `docs/PENDING.md` | 전달 대기 · 미결 · 잔재의 누적 큐 |
-| `docs/DASHBOARD_PRODUCTS.md` | 대시보드에 만들 로벅스 상품 목록 · 등록 절차 · ID 넣는 자리 (가격 원본은 `ShopConfig` · 이름 · 설명 원본은 `Strings`) |
+| `docs/DASHBOARD_PRODUCTS.md` | 대시보드에 만들 로벅스 상품 목록 · 등록 절차 · ID 넣는 자리 (가격 원본은 `ShopConfig` · 이름 · 설명 원본은 `Strings`) · API 도구(7절 — `tools/roblox_products.py`: `tools/products.json`에 한 줄 → 비교 → `--apply`. 키는 환경 변수 `ROBLOX_API_KEY`만 · 60일 안 쓰면 만료) |
 | `docs/TUNING.md` | 사람이 혼자 값을 바꾸고 결과를 읽는 순서 · 손잡이 목록 · 테스트 프리셋 사용법 · 플레이어 유형별 측정(12) · 자동 플레이 봇 읽는 법 · 지난 결과(13) · 걷기 · 로비 넣은 새 기준(15) · 배율(블록 · 맵 크기) 후보 · 지금 기준 · 배율 바꾸는 법(16 — 15절은 배율 1.0 값) · 코인 남음 원인 · 선택지(17) |
 | `docs/LOCALIZATION.md` | 다국어 구조(Strings + 유럽 4개 언어 Lang 파일 → CSV → 로블록스 현지화 표) · 새 문장(6개 언어) · 이름 번역 규칙(고유 이름 en · ko만 — 꼴 목록 `Localization/NameKeys.lua` · 다시 켜는 법) · 새 언어 추가 순서 · 언어별 용어집 · 검수 상태 (언어 결정 원본은 `DESIGN.md` "12. 언어") |
 | `docs/ASSET_ORDER.md` | 새 경제 에셋 주문서(곡괭이 · 광석 · 연출 · 이펙트 · 대장간 · 펫 · 토큰 · 맵) — 크기 · 개수 · 우선순위 · 넣는 법(교체 방식 원본은 `DESIGN.md` 16장) · 자리 목록 원본은 `Shared/AssetSlots` |

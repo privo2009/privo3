@@ -11,12 +11,17 @@ Creator Dashboard에 만들 로벅스 상품 전부와, 만든 뒤 ID를 적을 
 한국어(Strings의 ko — 아래 표의 이름 · 설명)는 대시보드 번역 자리(Localization → Translate → 한국어 → Products 탭)에 사람이 넣는다
 (`docs/LOCALIZATION.md` 3절 "대시보드 상품 이름의 번역"). 영어 목록은 `python3 -I tools/export_localization_csv.py`의 `shop.` 줄로도 뽑을 수 있다.
 
-문서 갱신: 2026-11-27 (지시서 #44 — Instant Craft 49 R$ · 설명 효과 그대로) · 2026-11-26 (#42 — 운동기구 선해금 12종: 새 4개 등록 대기 · 2 ~ 8 가격 바꾸기)
+문서 갱신: 2026-11-29 (지시서 #51 — Open Cloud API로 새 8개 등록 · 선해금 2 ~ 8 가격 · x2 Rebirths 판매 중지 · 7절 API 도구) · 2026-11-27 (지시서 #44 — Instant Craft 49 R$ · 설명 효과 그대로) · 2026-11-26 (#42 — 운동기구 선해금 12종: 새 4개 등록 대기 · 2 ~ 8 가격 바꾸기)
 
 ---
 
-## 1. 지금 상태 (2026-10-30)
+## 1. 지금 상태 (2026-11-29 — #51)
 
+- **#51(2026-11-29): API로 등록(Open Cloud — `tools/roblox_products.py` · 7절).** 새 게임패스 4개 · 새 개발자 상품 4개(선해금 9 ~ 12) 등록 ·
+  선해금 2 ~ 8 가격 바꾸기 · x2 Rebirths 판매 중지. 다시 읽기로 목록 파일과 같음을 확인 · 서버 시작 `[ShopPriceCheck]` 46개 일치 · 다름 0.
+  대시보드 상품 47개 = 게임패스 27(판매 중 26 + x2 Rebirths 판매 중지) · 개발자 상품 20. 게임 코드가 쓰는 것은 46개.
+- ⚠️ 기존 38개(#17에 손으로 등록)는 **대시보드 설명이 비어 있다**(#51 비교에서 발견 — 보고만 · 바꾸지 않음). 넣으려면 `--sync-text`(7절).
+- 아래는 #17 당시 기록:
 - **39개 전부 대시보드에 등록됐다(사람).** 게임패스 23(일반 13 · 힘 배수 계단 10) · 개발자 상품 16(롤 4 · 포션 3 · 포션 번들 1 · 운동기구 선해금 8).
 - 아래 ID · 가격은 사람이 대시보드에서 옮겨 준 값이다(지시서 #17). 지시서 #17 3단계가 ShopConfig에 넣는다 — 넣기 전에는 게임에서 여전히 "준비 중"이다.
 - ShopConfig 가격은 대시보드 가격과 같아야 한다. 서버가 시작할 때 GetProductInfoAsync로 읽어 다르면 WARN만 한다(자동으로 고치지 않는다 — `DESIGN.md` 9장).
@@ -64,7 +69,7 @@ MCP로는 실제 프롬프트를 누르지 않는다 — 구매 경로는 테스
 키                 대시보드 이름          ID            R$
 autoClicker        Auto Clicker           2052132045     49
 autoClickerOP      OP Auto Clicker        2053242108     89
-rebirth2x          x2 Rebirths            2054058093     99   ⚠️ 새 경제에 없음 — 아래 "새 경제"
+rebirth2x          x2 Rebirths            2054058093     99   판매 중지(#51 API · 2026-11-29) — 새 경제에 없음
 damage2x           x2 Damage              2052696040    149
 blox2x             x2 Blox                2054262102    199
 hatch3x            Triple Hatch           2052474059     99
@@ -93,23 +98,24 @@ strength1024x  x1024 Power   2052390076    699
 새 경제(지시서 #31 희준 결정 · #37부터 유일한 경제):
 - **x2 Rebirths(2054058093)는 새 경제에 없다.** #37에서 코드 · 상점 줄 · 효과를 지웠다(`ShopConfig`에 없음 — 사도 아무 일도 없다).
 - 로블록스 게임패스는 지울 수 없고 판매 중지만 할 수 있다(희준 — 지시서 #31 문장. 2026-11-24 공식 passes 페이지에는 삭제 · 판매 중지 절차와
-  이미 산 사람의 소유 유지가 적혀 있지 않다 — 확인 못 함). **사람 작업: 지금 바로 대시보드에서 이 패스의 판매를 중지한다**
-  (ROADMAP 출시 체크리스트 30). 메뉴 위치는 그때 대시보드에서 확인한다.
-- **새 게임패스 4개(#35 — 사람 등록 대기)**. 코드 자리는 `ShopConfig.V2_GAMEPASS_IDS`(지금 nil — nil이면 상점 줄 없음 · 효과 없음).
-  등록하면 받은 ID를 알려 준다 → 다음 지시서에서 넣는다. 4개 모두 제한 지역에서 숨긴다(랜덤의 재료 · 횟수를 로벅스로 늘린다 — POLICY_CHECK).
+  이미 산 사람의 소유 유지가 적혀 있지 않다 — 확인 못 함). ✅ **판매 중지 완료(#51 — 2026-11-29 API `isForSale = false` · 다시 읽기 확인)**
+  (ROADMAP 출시 체크리스트 30).
+- **새 게임패스 4개(#35) — ✅ #51 API 등록(2026-11-29 · 판매 중 · 가격 고정 `isManagedPricingEnabled = false` · 아이콘 없음 — 1월 UI 때)**.
+  코드 자리 `ShopConfig.V2_GAMEPASS_IDS`(규칙: nil이면 상점 줄 · 효과 없음 — 테스트가 가짜 ID 표로 잰다). 4개 모두 제한 지역에서 숨긴다(랜덤의 재료 · 횟수를 로벅스로 늘린다 — POLICY_CHECK).
   트리플 부화는 Triple Hatch(2052474059) 재사용.
 - **#44(2026-11-27 희준 가격 결정)**: Instant Craft 79 → **49 R$**. 설명은 효과 그대로 "제작 연출 없이 바로 결과"(속도 · 진행을 앞당긴다고 쓰지 않는다 —
   유형 측정에서 시간 효과가 25층 −1% · 15종 −1.5%, `docs/TUNING.md` 12절). 게임 문구는 en · ko만(이름 규칙 — 4개 언어는 1월 말).
   운동기구 선해금은 지금 꼴 그대로(29 · 39 · 49 · 69 · 79 · 99 · 129 · 149 · 199 · 249 · 299 · 449 · 공허 799 — 5절 · 3절)
 ```
 키            대시보드 이름   R$   설명(영어 = 대시보드 · 한국어 = 게임 문구)                                  아이콘(임시)       ID
-bigBag        Big Bag         99   Bag capacity ×2 / 가방 용량 ×2                                         가방 실루엣       (빈칸 — 사람 등록 대기)
-instantCraft  Instant Craft   49   No craft animation — see results right away / 제작 연출 없이 바로 결과   망치 + 번개       (빈칸 — 사람 등록 대기)
-tripleCraft   Triple Craft    99   Craft 3 at once (uses 15 ores) / 한 번에 3회 제작(광석 15개)            망치 ×3          (빈칸 — 사람 등록 대기)
-instantHatch  Instant Hatch   49   Skip hatch animations — hatch every 1s / 부화 연출 생략 · 1초마다 부화   알 + 번개        (빈칸 — 사람 등록 대기)
+bigBag        Big Bag         99   Bag capacity ×2 / 가방 용량 ×2                                         가방 실루엣       2098430106
+instantCraft  Instant Craft   49   No craft animation — see results right away / 제작 연출 없이 바로 결과   망치 + 번개       2100379946
+tripleCraft   Triple Craft    99   Craft 3 at once (uses 15 ores) / 한 번에 3회 제작(광석 15개)            망치 ×3          2099816106
+instantHatch  Instant Hatch   49   Skip hatch animations — hatch every 1s / 부화 연출 생략 · 1초마다 부화   알 + 번개        2098466052
+(4개 다 판매 중 · API로 등록(2026-11-29) · 아이콘은 아직 없음)
 ```
 
-## 5. 개발자 상품 (16)
+## 5. 개발자 상품 (20)
 
 ```
 키              대시보드 이름       ID            R$
@@ -122,28 +128,23 @@ damagePotion    Damage Potion      3722238762     19
 luckPotion    ★ Luck Potion        3722238841     29
 potionBundle  ★ Potion Bundle      3722238982    999
 gymUnlock1      Gym 1 Unlock       3722239093     29
-gymUnlock2      Gym 2 Unlock       3722239174     39   ← 대시보드 49 → 39로 바꾸기(#42)
-gymUnlock3      Gym 3 Unlock       3722239239     49   ← 79 → 49
-gymUnlock4      Gym 4 Unlock       3722239675     69   ← 99 → 69
-gymUnlock5      Gym 5 Unlock       3722239721     79   ← 149 → 79
-gymUnlock6      Gym 6 Unlock       3722239888     99   ← 199 → 99
-gymUnlock7      Gym 7 Unlock       3722240101    129   ← 299 → 129
-gymUnlock8      Gym 8 Unlock       3722240268    149   ← 449 → 149
+gymUnlock2      Gym 2 Unlock       3722239174     39   (49 → 39 — #51 API로 바꿈 · 2026-11-29)
+gymUnlock3      Gym 3 Unlock       3722239239     49   (79 → 49 — #51)
+gymUnlock4      Gym 4 Unlock       3722239675     69   (99 → 69 — #51)
+gymUnlock5      Gym 5 Unlock       3722239721     79   (149 → 79 — #51)
+gymUnlock6      Gym 6 Unlock       3722239888     99   (199 → 99 — #51)
+gymUnlock7      Gym 7 Unlock       3722240101    129   (299 → 129 — #51)
+gymUnlock8      Gym 8 Unlock       3722240268    149   (449 → 149 — #51)
+gymUnlock9      Gym 9 Unlock       3737493857    199   (새로 — #51 API 등록)
+gymUnlock10     Gym 10 Unlock      3737493860    249   (새로 — #51)
+gymUnlock11     Gym 11 Unlock      3737493862    299   (새로 — #51)
+gymUnlock12     Gym 12 Unlock      3737493864    449   (새로 — #51)
 ```
 
 **운동기구 개편 A2(지시서 #42 — 2026-11-26 희준 결정 · `DESIGN.md` "운동기구 개편 A2")** — 선해금이 12종이 됐다.
-- **사람 작업 1: 새 개발자 상품 4개 등록**(설명 영어 = `Strings` `shop.gymUnlock.desc` — "Unlocks Gym {n} regardless of Rebirths"의 {n}에 번호).
-  등록하면 ID를 알려 준다 → `ShopConfig.GYM_UNLOCK_NEW_IDS`에 넣는다(지금 nil — nil이면 상품 표에 없어 "로벅스로 열기" 프롬프트 · 구매 · 지급이 없다.
-  기구는 환생으로 열린다).
-- **사람 작업 2: 기존 7개(gymUnlock2 ~ 8) 대시보드 가격 바꾸기**(위 표 ← 줄). 가격은 TEMP(GYM_OPTIONS 제안 — 29 ~ 449를 12칸에).
-  바꾸기 전에는 서버 시작 때 `[ShopPriceCheck] WARN mismatch` 7줄이 찍힌다(게임 화면 가격 = ShopConfig, 실제 결제 = 대시보드 가격).
-```
-키              대시보드 이름       R$    설명(영어)                                  ID
-gymUnlock9      Gym 9 Unlock       199    Unlocks Gym 9 regardless of Rebirths        (빈칸 — 사람 등록 대기)
-gymUnlock10     Gym 10 Unlock      249    Unlocks Gym 10 regardless of Rebirths       (빈칸 — 사람 등록 대기)
-gymUnlock11     Gym 11 Unlock      299    Unlocks Gym 11 regardless of Rebirths       (빈칸 — 사람 등록 대기)
-gymUnlock12     Gym 12 Unlock      449    Unlocks Gym 12 regardless of Rebirths       (빈칸 — 사람 등록 대기)
-```
+- ✅ **새 개발자 상품 4개 등록 — #51 API(2026-11-29)**(설명 영어 = `Strings` `shop.gymUnlock.desc`의 {n}에 번호). ID는 `ShopConfig.GYM_UNLOCK_NEW_IDS`
+  (규칙: nil이면 상품 표에 없어 "로벅스로 열기" 프롬프트 · 구매 · 지급이 없다 — 테스트가 가짜 ID 표로 잰다). Play에서 기구 9 ~ 12 프롬프트가 켜짐 확인.
+- ✅ **기존 7개(gymUnlock2 ~ 8) 대시보드 가격 바꾸기 — #51 API**. 서버 시작 `[ShopPriceCheck]` 다름 0.
 지급(지시서 #17): 롤 → `rollCredits` · 포션 → `potions` 보관함(번들은 종류마다 +99) · 선해금 → `gymUnlocks` 기록. 규칙은 `DESIGN.md` 9장 "구매 규칙 · 지급 · 사용".
 
 ✅ 게임 화면 영어 이름 = 대시보드 이름(39개 전부). #17에서 운동기구 선해금("Gym {n} Unlock"), #18 N1에서 나머지 3개
@@ -152,3 +153,19 @@ gymUnlock12     Gym 12 Unlock      449    Unlocks Gym 12 regardless of Rebirths 
 ## 6. 아이콘
 
 **임시 아이콘으로 등록했다(2026-10-30 사람).** 단색 원 + 글자. 나중에 정식 아이콘으로 바꾼다(디자인 담당 제작 목록에 올릴 것 — `docs/PENDING.md`).
+
+## 7. API 도구 — 상품 더하기 · 가격 · 판매 여부 (지시서 #51)
+
+대시보드를 손으로 만지지 않고 Open Cloud API로 맞춘다. 도구 `tools/roblox_products.py`(표준 라이브러리만) · 목록 `tools/products.json`
+(상품마다 키 · 종류 표 · 영어 이름 · 영어 설명(Strings `shop.<키>` en) · 가격 · 판매 여부 · ID — 가격 원본은 여전히 ShopConfig, 손으로 맞춘다).
+**상품을 더할 때**: products.json에 한 줄(id는 `null`) → `python -I tools/roblox_products.py`(비교만 — 바꿀 목록 출력,
+`--plan-out 파일`로 저장) → 목록이 뜻한 것과 같으면 `--apply`(만들기 · 바꾸기 → 받은 ID를 products.json에 적음 → 다시 읽어 확인) → 받은 ID를 ShopConfig에 넣는다.
+가격 바꾸기 · 판매 중지도 같다(products.json의 price · forSale만 고치고 비교 → `--apply`). `--only 키,키`로 일부만 적용한다.
+- 같은 이름이 이미 있으면 새로 만들지 않고 그 ID를 쓴다(다시 돌려도 두 번 안 생긴다 — 비교에 ADOPT 줄). 이름이 같은 상품이 둘이면 멈춘다.
+- 바꾸는 것은 가격 · 판매 여부뿐이다. 이름 · 설명 차이는 "참고"로만 보고하고 `--sync-text`를 줄 때만 바꾼다. 목록에 없는 대시보드 상품은 보고만 한다.
+- 요청은 multipart/form-data(JSON 본문은 415) · `isManagedPricingEnabled = false`(정한 가격 그대로) · 아이콘은 안 보낸다(1월 UI 때).
+- 429는 쉬고 다시 시도 · 401 · 403 · 415 등은 다시 시도하지 않고 멈춘다(권한 · 형식 문제 — 보고).
+- **키는 환경 변수 `ROBLOX_API_KEY`에서만 읽는다**(헤더 `x-api-key`로만 보냄 · 파일 · 화면 · 로그에 쓰지 않는다 — 오류 출력은 가린다).
+  권한: game-pass read · write, developer-product read · write · privo3 한 게임(universe 10692940070)으로 제한.
+  ⚠️ **API 키는 60일 동안 안 쓰면 만료된다** — 오래 쉬었다면 Creator Hub에서 새로 만들어 환경 변수를 바꾼다.
+- universeId는 products.json에 있으면 그것, 없으면 placeId로 공개 API에서 찾는다(키를 보내지 않는다).
