@@ -109,14 +109,14 @@ local function count(kind: string): number
 	end
 	return n
 end
-check("ShopConfig: 게임패스 12 + 계단 10 · 개발자 상품 8 + 운동기구 선해금 8 · ID 전부 등록(지시서 #17 — 0 없음 · #37 다: x2 Rebirths 빠짐)", function()
+check("ShopConfig: 게임패스 12 + 새 경제 4 + 계단 10 · 개발자 상품 8 + 운동기구 선해금 12 · ID 전부 등록(지시서 #17 — 0 없음 · #37 다: x2 Rebirths 빠짐 · #51 8개)", function()
 	for _, def in pairs(ShopConfig.Products) do
 		if def.id <= 0 or not ShopConfig.isRegistered(def.key) then
 			return false
 		end
 	end
-	return count("gamepass") == 22 and count("product") == 16 and #ShopConfig.STRENGTH_TIERS == 10 and #ShopConfig.GYM_UNLOCKS == 8
-		and #ShopConfig.GAMEPASS_ORDER == 12
+	return count("gamepass") == 26 and count("product") == 20 and #ShopConfig.STRENGTH_TIERS == 10 and #ShopConfig.GYM_UNLOCKS == 12
+		and #ShopConfig.GAMEPASS_ORDER == 16
 end)
 check("ShopConfig: 가격이 사람 결정 목록(2026-10-30 대시보드 가격 — 계단 32x부터 바뀜 · #42 운동기구 선해금 2 ~ 8 TEMP)과 같다", function()
 	-- #37 다: rebirth2x 빠짐 · #42 A2: 선해금 가격을 12칸에 다시 펼침(2 ~ 8 바뀜 — 대시보드 가격 바꾸기는 사람)
@@ -125,7 +125,9 @@ check("ShopConfig: 가격이 사람 결정 목록(2026-10-30 대시보드 가격
 		strength2x = 3, strength4x = 9, strength8x = 29, strength16x = 79, strength32x = 149, strength64x = 249, strength128x = 399,
 		strength256x = 499, strength512x = 599, strength1024x = 699, luckyRoll5 = 49, luckyRoll15 = 149, superRoll5 = 99, superRoll15 = 249,
 		strengthPotion = 19, damagePotion = 19, luckPotion = 29, potionBundle = 999, gymUnlock1 = 29, gymUnlock2 = 39, gymUnlock3 = 49,
-		gymUnlock4 = 69, gymUnlock5 = 79, gymUnlock6 = 99, gymUnlock7 = 129, gymUnlock8 = 149 }
+		gymUnlock4 = 69, gymUnlock5 = 79, gymUnlock6 = 99, gymUnlock7 = 129, gymUnlock8 = 149,
+		gymUnlock9 = 199, gymUnlock10 = 249, gymUnlock11 = 299, gymUnlock12 = 449, -- #51 API 등록
+		bigBag = 99, instantCraft = 49, tripleCraft = 99, instantHatch = 49 }
 	local n = 0
 	for key, price in pairs(expect) do
 		n += 1
@@ -186,7 +188,7 @@ check("ShopConfig.validate 거부(지시서 #17): ID 0 · 게임패스 키가 �
 	potion.id, pr.strengthPotion = potionId, potionId
 	return not ok1 and not ok2 and not ok3 and not ok4 and ShopConfig.validate()
 end)
-check("ShopConfig ID 표: 게임패스 22 · 개발자 상품 16 · 각 상품 id = 그 종류 표 값(#37 다)", function()
+check("ShopConfig ID 표: 게임패스 26 · 개발자 상품 20 · 각 상품 id = 그 종류 표 값(#37 다 · #51 8개)", function()
 	local ng, np = 0, 0
 	for _ in pairs(ShopConfig.GAMEPASS_IDS) do
 		ng += 1
@@ -200,7 +202,7 @@ check("ShopConfig ID 표: 게임패스 22 · 개발자 상품 16 · 각 상품 i
 			error(key)
 		end
 	end
-	return ng == 22 and np == 16
+	return ng == 26 and np == 20
 end)
 check("ShopConfig.rollCreditLuck(지시서 #17): 럭키 = 럭키 상품 luckMult · 슈퍼 = 슈퍼 상품 · 모르면 nil · 다르면 validate 거부", function()
 	local lucky = (ShopConfig.get("luckyRoll5") :: any).effect

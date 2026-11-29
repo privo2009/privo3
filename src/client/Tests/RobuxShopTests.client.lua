@@ -139,7 +139,7 @@ do
 	local b2 = RollOdds.percentages(RollOdds.distribution(tiers, base * 2))
 	check("행운 줄: 행운 포션 활성 중이면 '지금' 확률에 포션이 들어 있다", string.find(withPotion.detail, b2[#tiers] .. " →", 1, true) ~= nil, withPotion.detail)
 	local restricted = RobuxShopLogic.rows(shop(nil, true), ctx)
-	check("제한 유저: 행운 상품 줄 3개 · Triple Hatch(#37 다 — 숨김 목록) · 행운 포션 · 번들을 숨긴다", #restricted == 1 + (#ShopConfig.BOOST_ORDER - 1) + #ShopConfig.GAMEPASS_ORDER - 4 and rowByKey(restricted, "petLuck2x") == nil and rowByKey(restricted, "hatch3x") == nil
+	check("제한 유저: 행운 상품 줄 3개 · Triple Hatch(#37 다 — 숨김 목록) · 새 패스 4개(#51) · 행운 포션 · 번들을 숨긴다", #restricted == 1 + (#ShopConfig.BOOST_ORDER - 1) + #ShopConfig.GAMEPASS_ORDER - 8 and rowByKey(restricted, "petLuck2x") == nil and rowByKey(restricted, "hatch3x") == nil
 		and rowByKey(restricted, "auraLuck10x") == nil and rowByKey(restricted, "titleLuck10x") == nil and rowByKey(restricted, "damage2x") ~= nil)
 	check("첫 PlayerState 전(Store 기본값)은 제한으로 본다 — 행운 줄이 안 보인다", rowByKey(RobuxShopLogic.rows(Store.new().get("shop")), "auraLuck10x") == nil)
 end
@@ -223,7 +223,7 @@ do
 	end
 	local parts = handle._debug.robuxRows[bloxIndex]
 	check("로벅스 줄: 보유 = '보유 중' · 회색(잠김)", parts.buttonLabel.Text == RobuxShopLogic.OWNED_TEXT and parts.button.isDisabled())
-	check("로벅스 줄: 제한 아님 → 줄 18개(계단 · 포션 4 · 게임패스 13)가 보인다", #view == 1 + #ShopConfig.BOOST_ORDER + 1 + #ShopConfig.GAMEPASS_ORDER
+	check("로벅스 줄: 제한 아님 → 줄 전부(계단 · 포션 · 번들 · 게임패스 16 — #51 새 패스 4개 포함)가 보인다", #view == 1 + #ShopConfig.BOOST_ORDER + 1 + #ShopConfig.GAMEPASS_ORDER
 		and handle._debug.robuxRows[#view].frame.Visible)
 	check("로벅스 줄: 크기는 Scale만(Offset 0)", parts.frame.Size.Y.Offset == 0 and parts.frame.Position.Y.Offset == 0)
 	handle._debug.pressRobux(bloxIndex)
@@ -244,7 +244,7 @@ do
 	end)
 	task.wait()
 	local nR = #handle._debug.robuxView()
-	check("제한 유저: 창 줄 수가 줄고 남는 줄은 숨는다(#37 다 — Triple Hatch도 숨김)", nR == 1 + (#ShopConfig.BOOST_ORDER - 1) + #ShopConfig.GAMEPASS_ORDER - 4
+	check("제한 유저: 창 줄 수가 줄고 남는 줄은 숨는다(#37 다 — Triple Hatch도 숨김 · #51 새 패스 4개도)", nR == 1 + (#ShopConfig.BOOST_ORDER - 1) + #ShopConfig.GAMEPASS_ORDER - 8
 		and not handle._debug.robuxRows[nR + 1].frame.Visible)
 	-- 포션 묶음 켜기(지시서 #17): 보관 0이면 잠김 · 있으면 그 종류로 한 번만 요청
 	local function potionShop(n: number): any

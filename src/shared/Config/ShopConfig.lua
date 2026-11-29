@@ -57,7 +57,7 @@ ShopConfig.GAMEPASS_IDS = {
 	strength1024x    = 2052390076, -- x1024 Power · 699 R$
 	autoClicker      = 2052132045, -- Auto Clicker · 49 R$
 	autoClickerOP    = 2053242108, -- OP Auto Clicker · 89 R$
-	-- rebirth2x(2054058093 · x2 Rebirths · 99 R$)는 #37에서 지웠다 — 새 경제에 없다. 대시보드 판매 중지는 사람(ROADMAP 출시 체크리스트)
+	-- rebirth2x(2054058093 · x2 Rebirths · 99 R$)는 #37에서 지웠다 — 새 경제에 없다. 대시보드 판매 중지 완료(#51 API · 2026-11-29)
 	damage2x         = 2052696040, -- x2 Damage · 149 R$
 	blox2x           = 2054262102, -- x2 Blox · 199 R$
 	hatch3x          = 2052474059, -- Triple Hatch · 99 R$
@@ -79,7 +79,7 @@ ShopConfig.PRODUCT_IDS = {
 	damagePotion   = 3722238762, -- Damage Potion · 19 R$
 	luckPotion     = 3722238841, -- Luck Potion · 29 R$
 	potionBundle   = 3722238982, -- Potion Bundle · 999 R$
-	-- 운동기구 선해금 1 ~ 8(가격은 아래 GYM_UNLOCK_PRICES — #42 A2에서 2 ~ 8 가격이 바뀌었다. 대시보드 가격 바꾸기는 사람 · 괄호 = 예전 가격)
+	-- 운동기구 선해금 1 ~ 8(가격은 아래 GYM_UNLOCK_PRICES — #42 A2에서 2 ~ 8 가격이 바뀌었다. 대시보드 가격은 #51 API로 바꿨다 · 괄호 = 예전 가격)
 	gymUnlock1     = 3722239093, -- Gym 1 Unlock · 29 R$
 	gymUnlock2     = 3722239174, -- Gym 2 Unlock · 39 R$ (49)
 	gymUnlock3     = 3722239239, -- Gym 3 Unlock · 49 R$ (79)
@@ -142,15 +142,16 @@ product("potionBundle", 999, { type = "potionBundle", counts = { strength = 99, 
 -- 운동기구 선해금 12종(지시서 #42 — 운동기구 개편 A2 · docs/GYM_OPTIONS.md). 번호 i = 기구 i번(GymConfig productKey "gymUnlock<i>").
 -- ⚠️ TEMP 가격 — GYM_OPTIONS 제안: 29 ~ 449를 12칸에 · 공허(799)보다 아래 · 맨 위 기구(×8)는 예전 맨 위와 같은 449.
 --    예전 가격 단위(29 · 49 · 79 · 99 · 149 · 199 · 299 · 449)에 39 · 69 · 129 · 249를 끼웠다.
---    1 ~ 8은 대시보드에 등록돼 있다 — 2 ~ 8은 가격이 바뀌어 대시보드 가격도 바꿔야 한다(사람 · 그전까지 서버 시작 때 ShopPriceCheck WARN).
--- 9 ~ 12는 ID nil(사람 등록 대기 — GYM_UNLOCK_NEW_IDS). **nil이면 상품 표(Products)에 넣지 않는다**(새 경제 게임패스와 같은 규칙):
+--    1 ~ 8은 #17에 등록 · 2 ~ 8 대시보드 가격은 #51(2026-11-29 Open Cloud API — tools/roblox_products.py)에서 바꿨다.
+-- 9 ~ 12는 #51에서 API로 등록했다(GYM_UNLOCK_NEW_IDS). 규칙: **ID가 nil이면 상품 표(Products)에 넣지 않는다**(새 경제 게임패스와 같은 규칙):
 --    3D "로벅스로 열기" 프롬프트 · 구매 · 지급이 없다. 기구 자체는 환생으로 열린다. 가격은 등록과 상관없이 GYM_UNLOCK_PRICES에서 읽는다.
+--    (규칙은 테스트가 가짜 ID 표로 잰다 — gymUnlockRows)
 ShopConfig.GYM_UNLOCK_PRICES = { 29, 39, 49, 69, 79, 99, 129, 149, 199, 249, 299, 449 } :: { number }
 ShopConfig.GYM_UNLOCK_NEW_IDS = {
-	gymUnlock9 = nil :: number?, -- Gym 9 Unlock · 199 R$ (사람 등록 대기)
-	gymUnlock10 = nil :: number?, -- Gym 10 Unlock · 249 R$ (사람 등록 대기)
-	gymUnlock11 = nil :: number?, -- Gym 11 Unlock · 299 R$ (사람 등록 대기)
-	gymUnlock12 = nil :: number?, -- Gym 12 Unlock · 449 R$ (사람 등록 대기)
+	gymUnlock9 = 3737493857 :: number?, -- Gym 9 Unlock · 199 R$ (#51 API 등록)
+	gymUnlock10 = 3737493860 :: number?, -- Gym 10 Unlock · 249 R$ (#51 API 등록)
+	gymUnlock11 = 3737493862 :: number?, -- Gym 11 Unlock · 299 R$ (#51 API 등록)
+	gymUnlock12 = 3737493864 :: number?, -- Gym 12 Unlock · 449 R$ (#51 API 등록)
 }
 -- 선해금 상품 줄(순수 — 테스트가 가짜 ID 표로 부른다): 가격표 번호마다 ID가 있는 것만(PRODUCT_IDS 또는 GYM_UNLOCK_NEW_IDS).
 export type GymUnlockRow = { key: string, id: number, price: number, gymIndex: number }
@@ -197,15 +198,16 @@ ShopConfig.GAMEPASS_ORDER = {
 }
 
 -- ===== 새 경제 게임패스 4개 (지시서 #35 — DESIGN 16장 · docs/DASHBOARD_PRODUCTS.md 4절) ======================================
--- ID는 사람이 대시보드에 등록하기 전까지 nil이다. **nil이면 상품 표(Products)에 넣지 않는다** — 상점 줄 · 구매 · 소유 조회 · 효과가 전부 없다.
+-- ID는 #51(2026-11-29 Open Cloud API)에서 등록했다. 규칙: **nil이면 상품 표(Products)에 넣지 않는다** — 상점 줄 · 구매 · 소유 조회 · 효과가 전부 없다
+-- (규칙은 테스트가 가짜 ID 표로 잰다 — v2PassKeys).
 -- ID가 들어오면 여기서 보통 게임패스로 등록되고(GAMEPASS_IDS · GAMEPASS_ORDER 끝) 효과 코드(EconomyV2Config *_PASS_ID → 서비스)가 바로 돈다.
 -- 제한 지역에서는 숨긴다
 -- (랜덤의 재료 · 횟수를 로벅스로 늘린다 — EconomyV2Config.RESTRICTED_RANDOM_PASSES). 이름 · 설명은 Strings "shop.<키>.name" · ".desc"
 ShopConfig.V2_GAMEPASS_IDS = {
-	bigBag = nil :: number?, -- Big Bag · 99 R$ (사람 등록 대기)
-	instantCraft = nil :: number?, -- Instant Craft · 49 R$ (사람 등록 대기 · #44 희준 가격 결정 79 → 49)
-	tripleCraft = nil :: number?, -- Triple Craft · 99 R$ (사람 등록 대기)
-	instantHatch = nil :: number?, -- Instant Hatch · 49 R$ (사람 등록 대기)
+	bigBag = 2098430106 :: number?, -- Big Bag · 99 R$ (#51 API 등록)
+	instantCraft = 2100379946 :: number?, -- Instant Craft · 49 R$ (#51 API 등록 · #44 희준 가격 결정 79 → 49)
+	tripleCraft = 2099816106 :: number?, -- Triple Craft · 99 R$ (#51 API 등록)
+	instantHatch = 2098466052 :: number?, -- Instant Hatch · 49 R$ (#51 API 등록)
 }
 ShopConfig.V2_PASS_ORDER = { "bigBag", "instantCraft", "tripleCraft", "instantHatch" }
 -- 가격 · 효과(등록 여부와 상관없이 읽을 수 있다 — 문서 · 테스트)
@@ -215,14 +217,21 @@ ShopConfig.V2_PASSES = {
 	tripleCraft = { priceRobux = 99, effect = { type = "tripleCraft", count = 3 } },
 	instantHatch = { priceRobux = 49, effect = { type = "instantHatch" } },
 } :: { [string]: { priceRobux: number, effect: { [string]: any } } }
-for _, key in ipairs(ShopConfig.V2_PASS_ORDER) do
-	local id = ShopConfig.V2_GAMEPASS_IDS[key]
-	if id ~= nil then
-		ShopConfig.GAMEPASS_IDS[key] = id
-		local v = ShopConfig.V2_PASSES[key]
-		pass(key, v.priceRobux, v.effect)
-		table.insert(ShopConfig.GAMEPASS_ORDER, key)
+-- 등록할 새 패스 키(순수 — 테스트가 가짜 ID 표로 부른다): V2_PASS_ORDER 순서로 ID가 있는 것만.
+function ShopConfig.v2PassKeys(ids: { [string]: number? }): { string }
+	local out: { string } = {}
+	for _, key in ipairs(ShopConfig.V2_PASS_ORDER) do
+		if ids[key] ~= nil then
+			table.insert(out, key)
+		end
 	end
+	return out
+end
+for _, key in ipairs(ShopConfig.v2PassKeys(ShopConfig.V2_GAMEPASS_IDS)) do
+	ShopConfig.GAMEPASS_IDS[key] = ShopConfig.V2_GAMEPASS_IDS[key] :: number
+	local v = ShopConfig.V2_PASSES[key]
+	pass(key, v.priceRobux, v.effect)
+	table.insert(ShopConfig.GAMEPASS_ORDER, key)
 end
 
 -- Roblox Plus 구독 프롬프트(S16 — 지시서 #17). 세션에 한 번, 환생 직후 또는 상점을 열 때 · 이미 구독자면 안 띄운다(PlusPromptService).

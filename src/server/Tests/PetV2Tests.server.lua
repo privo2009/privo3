@@ -184,12 +184,17 @@ check("자동 부화 가짜 세계: 오류 없이 끝남", okRun, tostring(errRu
 
 -- 6. 새 게임패스 4개: ID nil이면 숨김 · 효과 없음 / 가짜 소유면 효과 ------------------------------------------------
 do
-	local nilAll, absent = true, true
+	-- #51: 4개 다 등록 → 상품 표 · 상점 순서에 있다. 규칙 "ID nil이면 넣지 않는다"는 가짜 ID 표로 잰다(v2PassKeys)
+	local present = true
 	for _, key in ipairs(ShopConfig.V2_PASS_ORDER) do
-		nilAll = nilAll and ShopConfig.V2_GAMEPASS_IDS[key] == nil
-		absent = absent and ShopConfig.get(key) == nil and table.find(ShopConfig.GAMEPASS_ORDER, key) == nil and not ShopConfig.isRegistered(key)
+		local def = ShopConfig.get(key)
+		present = present and def ~= nil and def.kind == "gamepass" and def.id == ShopConfig.V2_GAMEPASS_IDS[key]
+			and table.find(ShopConfig.GAMEPASS_ORDER, key) ~= nil and ShopConfig.isRegistered(key)
 	end
-	check("새 패스: 커밋 ID nil(사람 등록 대기) · 상품 표 · 상점 순서에 없음", nilAll and absent)
+	local none = ShopConfig.v2PassKeys({})
+	local one = ShopConfig.v2PassKeys({ tripleCraft = 999 })
+	check("새 패스: 4개 등록(#51) · 상품 표 · 상점 순서에 있음 · 가짜 표(ID nil) → 0개 · ID 하나 → 그 키만",
+		present and #none == 0 and #one == 1 and one[1] == "tripleCraft")
 	local v = ShopConfig.V2_PASSES
 	check("새 패스: 가격 Big Bag 99 · Instant Craft 49(#44) · Triple Craft 99 · Instant Hatch 49 · 가방 ×2",
 		v.bigBag.priceRobux == 99 and v.instantCraft.priceRobux == 49 and v.tripleCraft.priceRobux == 99 and v.instantHatch.priceRobux == 49

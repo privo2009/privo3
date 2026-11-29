@@ -54,7 +54,7 @@ do
 			allGyms = false
 		end
 	end
-	check("운동기구 선해금 8종: gymUnlocks[\"번호\"] = true", allGyms)
+	check("운동기구 선해금 12종(#51): gymUnlocks[\"번호\"] = true", allGyms and #ShopConfig.GYM_UNLOCKS == 12)
 	check("이미 열린 기구를 다시 지급해도 true(결제는 됐다) · 기록 그대로", ProductGrants.apply(data, def("gymUnlock3")) and data.gymUnlocks["3"] == true)
 	local ok, errs = Schema.validate(data)
 	check("지급 뒤 프로필이 스키마를 통과한다", ok, table.concat(errs or {}, "; "))
@@ -122,7 +122,7 @@ do
 			allHave = false
 		end
 	end
-	check("개발자 상품 16개 전부 지급 함수 등록", #keys == 16 and allHave, tostring(#keys))
+	check("개발자 상품 20개 전부 지급 함수 등록(#51 — 선해금 9 ~ 12 더함)", #keys == 20 and allHave, tostring(#keys))
 	local function receipt(id: string, key: string): any
 		return { PlayerId = USER, PurchaseId = id, ProductId = ids[key], CurrencySpent = 0 }
 	end
@@ -153,7 +153,7 @@ do
 			table.insert(bad, key)
 		end
 	end
-	check("#38 상품 16개 전부: 같은 영수증 두 번 → 지급 1회(두 번째는 프로필 그대로)", #keys == 16 and #bad == 0, table.concat(bad, ","))
+	check("#38 상품 20개 전부: 같은 영수증 두 번 → 지급 1회(두 번째는 프로필 그대로)", #keys == 20 and #bad == 0, table.concat(bad, ","))
 	-- 지급 중 나가기: 프로필이 이미 내려갔으면 NotProcessedYet(다음 접속에 다시 온다) · 아무것도 안 바뀐다
 	local gone = runtime -- 같은 런타임 · 다른 사용자(프로필 없음)
 	local notYet = {}
@@ -163,7 +163,7 @@ do
 			table.insert(notYet, key)
 		end
 	end
-	check("#38 상품 16개 전부: 프로필 없는 사람(나간 뒤) → NotProcessedYet", #notYet == 0, table.concat(notYet, ","))
+	check("#38 상품 20개 전부: 프로필 없는 사람(나간 뒤) → NotProcessedYet", #notYet == 0, table.concat(notYet, ","))
 end
 
 -- 4. 가짜 영수증(TEST_RECEIPTS — 지시서 #17 6단계): Studio + Mock에서만 · 커밋 값 nil -------------------------------------

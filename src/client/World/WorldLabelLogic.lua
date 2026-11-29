@@ -216,12 +216,14 @@ end
 -- 잠긴 기구 옆 "로벅스로 열기" 프롬프트(지시서 #17 — DESIGN 9장 "창별 상품 버튼"). 켤지 · 누르면 요청할 상품 키 · 글자.
 -- 켬 = 아직 안 열림(환생 수 · 선해금 · 공허 게임패스 모두 아님) + 대시보드에 등록됨. 공허는 게임패스, 나머지는 선해금 개발자 상품.
 export type GymPrompt = { enabled: boolean, key: string, actionText: string, objectText: string }
-function WorldLabelLogic.gymPrompt(index: number, rebirths: BigNumber, shopUnlocked: ((number) -> boolean)?): GymPrompt
+-- isRegistered: 상품 표 등록 여부(기본 ShopConfig.isRegistered — 테스트가 "등록 안 됨" 가짜 표로 바꿔 끼운다 · #51)
+function WorldLabelLogic.gymPrompt(index: number, rebirths: BigNumber, shopUnlocked: ((number) -> boolean)?, isRegistered: ((string) -> boolean)?): GymPrompt
 	local key = GymConfig.getShopKey(index)
+	local registered = isRegistered or ShopConfig.isRegistered
 	local bought = shopUnlocked ~= nil and shopUnlocked(index)
 	local open = bought or (not GymConfig.isRobuxOnly(index) and GymConfig.isUnlockedByRebirths(index, rebirths))
 	return {
-		enabled = not open and ShopConfig.isRegistered(key),
+		enabled = not open and registered(key),
 		key = key,
 		actionText = Locale.t("world.gym.buyPrompt"),
 		objectText = Locale.t("world.gym.buyObject", { name = Names.product(key), price = string.format("%d R$", GymConfig.getRobuxPrice(index)) }),

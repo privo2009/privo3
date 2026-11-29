@@ -186,7 +186,7 @@ do
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local ShopConfig = require(ReplicatedStorage.Shared.Config.ShopConfig)
 	local ProductGrants = require(ServerScriptService.Server.Systems.ProductGrants)
-	-- 등록된 뒤의 gymUnlock12(가짜 ID 8212 — 실제 표는 그대로 nil)
+	-- 등록된 뒤의 gymUnlock12(가짜 ID 8212 — 실제 표와 따로 · #51부터 실제 표도 등록됨)
 	local row = ShopConfig.gymUnlockRows({}, { gymUnlock12 = 8212 })[1]
 	local def12: any = { key = row.key, kind = "product", id = row.id, priceRobux = row.price, effect = { type = "gymUnlock", gymIndex = row.gymIndex },
 		paidRandom = false }

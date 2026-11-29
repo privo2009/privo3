@@ -188,9 +188,14 @@ do
 	check("서버 꼴(프로필 {[\"3\"] = true})도 그대로", GymLayout.shopUnlocked({ ["3"] = true }, function()
 		return false
 	end)(3))
-	-- #42 A2: 선해금 9 ~ 12는 ID nil(상품 표에 없음) → 잠겨 있어도 프롬프트를 켜지 않는다 · 글자는 이름 꼴 그대로("?" 없음)
-	local p9 = WorldLabelLogic.gymPrompt(9, zero, none)
-	check("기구 프롬프트(#42): 등록 전 선해금 9 → 끔 · 글자 Gym 9 이름 · 199 R$", not p9.enabled and p9.key == "gymUnlock9"
+	-- #42 A2 규칙: 등록 안 된 선해금(ID nil — 상품 표에 없음)은 잠겨 있어도 프롬프트를 켜지 않는다 · 글자는 이름 꼴 그대로("?" 없음).
+	-- #51부터 9 ~ 12가 실제로 등록됐다 → 규칙은 "등록 안 됨" 가짜 표로 재고, 실제 표에서는 켜지는지 함께 본다
+	local p9 = WorldLabelLogic.gymPrompt(9, zero, none, function()
+		return false
+	end)
+	local p9real = WorldLabelLogic.gymPrompt(9, zero, none)
+	check("기구 프롬프트(#42 · #51): 등록 안 된 선해금 9(가짜 표) → 끔 · 글자 Gym 9 이름 · 199 R$ · 실제 표(등록됨) → 켬",
+		not p9.enabled and p9.key == "gymUnlock9" and p9real.enabled and p9real.key == "gymUnlock9"
 		and string.find(p9.objectText, "199 R$", 1, true) ~= nil and string.find(p9.objectText, "?", 1, true) == nil
 		and string.find(p9.objectText, Locale.t("shop.gymUnlock.name", { n = 9 }), 1, true) ~= nil, p9.objectText)
 end

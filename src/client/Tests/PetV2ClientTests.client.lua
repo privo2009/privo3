@@ -124,11 +124,13 @@ do
 	local restricted = keys({ gamepasses = {}, boosts = {}, paidRandomRestricted = true })
 	check("로벅스 탭(새 경제): 제한 아니면 Triple Hatch 보임 · 제한이면 Triple Hatch · 행운 패스 숨김",
 		unrestricted.hatch3x == true and restricted.hatch3x == nil and restricted.petLuck2x == nil and restricted.damage2x == true)
-	local none = true
+	-- #51: 4개 등록 → 제한 아니면 줄이 보이고 제한이면 숨는다(숨김 목록). "ID nil이면 줄 없음" 규칙은 PetV2Tests가 가짜 ID 표로 잰다
+	local shown, hidden = true, true
 	for _, key in ipairs(ShopConfig.V2_PASS_ORDER) do
-		none = none and unrestricted[key] == nil
+		shown = shown and unrestricted[key] == true
+		hidden = hidden and restricted[key] == nil
 	end
-	check("로벅스 탭: 새 패스 4개는 ID nil이면 줄 없음", none)
+	check("로벅스 탭: 새 패스 4개(#51 등록) — 제한 아니면 줄 보임 · 제한이면 숨김", shown and hidden)
 end
 
 -- 5. 상태(자동 부화) ---------------------------------------------------------------------------------------------

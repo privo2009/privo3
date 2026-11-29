@@ -1,0 +1,386 @@
+{
+  "_readme": "Roblox 상품 목록 — tools/roblox_products.py가 읽는다. 가격 원본은 ShopConfig, 이름 · 설명 원본은 Strings(shop.<key> en). id가 null이면 새 상품(같은 이름이 이미 있으면 그 ID를 쓴다). --apply 뒤 받은 id를 도구가 여기에 적는다. 키(비밀)는 이 파일에 두지 않는다 — 환경 변수 ROBLOX_API_KEY.",
+  "placeId": 85883483096659,
+  "universeId": null,
+  "gamePasses": [
+    {
+      "key": "autoClicker",
+      "id": 2052132045,
+      "name": "Auto Clicker",
+      "description": "Clicks 15 times per second while on",
+      "price": 49,
+      "forSale": true
+    },
+    {
+      "key": "autoClickerOP",
+      "id": 2053242108,
+      "name": "OP Auto Clicker",
+      "description": "Clicks 30 times per second while on",
+      "price": 89,
+      "forSale": true
+    },
+    {
+      "key": "rebirth2x",
+      "id": 2054058093,
+      "name": "x2 Rebirths",
+      "description": null,
+      "price": 99,
+      "forSale": false,
+      "_note": "#37에서 코드에서 지움 — 판매 중지만(지울 수 없다)"
+    },
+    {
+      "key": "damage2x",
+      "id": 2052696040,
+      "name": "x2 Damage",
+      "description": "2x damage per punch",
+      "price": 149,
+      "forSale": true
+    },
+    {
+      "key": "blox2x",
+      "id": 2054262102,
+      "name": "x2 Blox",
+      "description": "2x Blox when you claim",
+      "price": 199,
+      "forSale": true
+    },
+    {
+      "key": "hatch3x",
+      "id": 2052474059,
+      "name": "Triple Hatch",
+      "description": "Hatch 3 eggs at once (3x cost)",
+      "price": 99,
+      "forSale": true
+    },
+    {
+      "key": "petLuck2x",
+      "id": 2052954089,
+      "name": "x2 Pet Luck",
+      "description": "2x luck when hatching pets",
+      "price": 99,
+      "forSale": true
+    },
+    {
+      "key": "petStorage100",
+      "id": 2054172019,
+      "name": "+100 Pet Storage",
+      "description": "Keep 100 more pets",
+      "price": 49,
+      "forSale": true
+    },
+    {
+      "key": "petSlots3",
+      "id": 2053284114,
+      "name": "+3 Pet Slots",
+      "description": "Equip 3 more pets",
+      "price": 199,
+      "forSale": true
+    },
+    {
+      "key": "auraLuck10x",
+      "id": 2053680063,
+      "name": "x10 Aura Luck",
+      "description": "10x luck on Aura rolls",
+      "price": 299,
+      "forSale": true
+    },
+    {
+      "key": "titleLuck10x",
+      "id": 2052546070,
+      "name": "x10 Title Luck",
+      "description": "10x luck on Title rolls",
+      "price": 299,
+      "forSale": true
+    },
+    {
+      "key": "voidTrainingZone",
+      "id": 2054052054,
+      "name": "Void Training Zone",
+      "description": "Unlocks the strongest Gym",
+      "price": 799,
+      "forSale": true
+    },
+    {
+      "key": "autoAdvance",
+      "id": 2053542093,
+      "name": "Auto Advance",
+      "description": "Auto-advances · picks up all drops",
+      "price": 199,
+      "forSale": true
+    },
+    {
+      "key": "strength2x",
+      "id": 2052216044,
+      "name": "x2 Power",
+      "description": "x2 Power from clicks (only your highest tier applies)",
+      "price": 3,
+      "forSale": true
+    },
+    {
+      "key": "strength4x",
+      "id": 2052702002,
+      "name": "x4 Power",
+      "description": "x4 Power from clicks (only your highest tier applies)",
+      "price": 9,
+      "forSale": true
+    },
+    {
+      "key": "strength8x",
+      "id": 2052210043,
+      "name": "x8 Power",
+      "description": "x8 Power from clicks (only your highest tier applies)",
+      "price": 29,
+      "forSale": true
+    },
+    {
+      "key": "strength16x",
+      "id": 2052438033,
+      "name": "x16 Power",
+      "description": "x16 Power from clicks (only your highest tier applies)",
+      "price": 79,
+      "forSale": true
+    },
+    {
+      "key": "strength32x",
+      "id": 2054039990,
+      "name": "x32 Power",
+      "description": "x32 Power from clicks (only your highest tier applies)",
+      "price": 149,
+      "forSale": true
+    },
+    {
+      "key": "strength64x",
+      "id": 2052954081,
+      "name": "x64 Power",
+      "description": "x64 Power from clicks (only your highest tier applies)",
+      "price": 249,
+      "forSale": true
+    },
+    {
+      "key": "strength128x",
+      "id": 2052480115,
+      "name": "x128 Power",
+      "description": "x128 Power from clicks (only your highest tier applies)",
+      "price": 399,
+      "forSale": true
+    },
+    {
+      "key": "strength256x",
+      "id": 2053890027,
+      "name": "x256 Power",
+      "description": "x256 Power from clicks (only your highest tier applies)",
+      "price": 499,
+      "forSale": true
+    },
+    {
+      "key": "strength512x",
+      "id": 2053164055,
+      "name": "x512 Power",
+      "description": "x512 Power from clicks (only your highest tier applies)",
+      "price": 599,
+      "forSale": true
+    },
+    {
+      "key": "strength1024x",
+      "id": 2052390076,
+      "name": "x1024 Power",
+      "description": "x1024 Power from clicks (only your highest tier applies)",
+      "price": 699,
+      "forSale": true
+    },
+    {
+      "key": "bigBag",
+      "id": 2098430106,
+      "name": "Big Bag",
+      "description": "Bag capacity ×2",
+      "price": 99,
+      "forSale": true
+    },
+    {
+      "key": "instantCraft",
+      "id": 2100379946,
+      "name": "Instant Craft",
+      "description": "No craft animation — see results right away",
+      "price": 49,
+      "forSale": true
+    },
+    {
+      "key": "tripleCraft",
+      "id": 2099816106,
+      "name": "Triple Craft",
+      "description": "Craft 3 at once (uses 15 ores)",
+      "price": 99,
+      "forSale": true
+    },
+    {
+      "key": "instantHatch",
+      "id": 2098466052,
+      "name": "Instant Hatch",
+      "description": "Skip hatch animations — hatch every 1s",
+      "price": 49,
+      "forSale": true
+    }
+  ],
+  "developerProducts": [
+    {
+      "key": "luckyRoll5",
+      "id": 3722238324,
+      "name": "Lucky Roll x5",
+      "description": "5 Aura rolls · Luck x5 · no Blox needed",
+      "price": 49,
+      "forSale": true
+    },
+    {
+      "key": "luckyRoll15",
+      "id": 3722238413,
+      "name": "Lucky Roll x15",
+      "description": "15 Aura rolls · Luck x5 · no Blox needed",
+      "price": 149,
+      "forSale": true
+    },
+    {
+      "key": "superRoll5",
+      "id": 3722238507,
+      "name": "Super Roll x5",
+      "description": "5 Aura rolls · Luck x100 · no Blox needed",
+      "price": 99,
+      "forSale": true
+    },
+    {
+      "key": "superRoll15",
+      "id": 3722238589,
+      "name": "Super Roll x15",
+      "description": "15 Aura rolls · Luck x100 · no Blox needed",
+      "price": 249,
+      "forSale": true
+    },
+    {
+      "key": "strengthPotion",
+      "id": 3722238698,
+      "name": "Power Potion",
+      "description": "Power x2 for 15 minutes",
+      "price": 19,
+      "forSale": true
+    },
+    {
+      "key": "damagePotion",
+      "id": 3722238762,
+      "name": "Damage Potion",
+      "description": "Punch damage x2 for 15 minutes",
+      "price": 19,
+      "forSale": true
+    },
+    {
+      "key": "luckPotion",
+      "id": 3722238841,
+      "name": "Luck Potion",
+      "description": "Title · Aura · Pet luck x2 for 15 minutes",
+      "price": 29,
+      "forSale": true
+    },
+    {
+      "key": "potionBundle",
+      "id": 3722238982,
+      "name": "Potion Bundle",
+      "description": "99 each of Power · Damage · Luck Potions",
+      "price": 999,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock1",
+      "id": 3722239093,
+      "name": "Gym 1 Unlock",
+      "description": "Unlocks Gym 1 regardless of Rebirths",
+      "price": 29,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock2",
+      "id": 3722239174,
+      "name": "Gym 2 Unlock",
+      "description": "Unlocks Gym 2 regardless of Rebirths",
+      "price": 39,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock3",
+      "id": 3722239239,
+      "name": "Gym 3 Unlock",
+      "description": "Unlocks Gym 3 regardless of Rebirths",
+      "price": 49,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock4",
+      "id": 3722239675,
+      "name": "Gym 4 Unlock",
+      "description": "Unlocks Gym 4 regardless of Rebirths",
+      "price": 69,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock5",
+      "id": 3722239721,
+      "name": "Gym 5 Unlock",
+      "description": "Unlocks Gym 5 regardless of Rebirths",
+      "price": 79,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock6",
+      "id": 3722239888,
+      "name": "Gym 6 Unlock",
+      "description": "Unlocks Gym 6 regardless of Rebirths",
+      "price": 99,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock7",
+      "id": 3722240101,
+      "name": "Gym 7 Unlock",
+      "description": "Unlocks Gym 7 regardless of Rebirths",
+      "price": 129,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock8",
+      "id": 3722240268,
+      "name": "Gym 8 Unlock",
+      "description": "Unlocks Gym 8 regardless of Rebirths",
+      "price": 149,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock9",
+      "id": 3737493857,
+      "name": "Gym 9 Unlock",
+      "description": "Unlocks Gym 9 regardless of Rebirths",
+      "price": 199,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock10",
+      "id": 3737493860,
+      "name": "Gym 10 Unlock",
+      "description": "Unlocks Gym 10 regardless of Rebirths",
+      "price": 249,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock11",
+      "id": 3737493862,
+      "name": "Gym 11 Unlock",
+      "description": "Unlocks Gym 11 regardless of Rebirths",
+      "price": 299,
+      "forSale": true
+    },
+    {
+      "key": "gymUnlock12",
+      "id": 3737493864,
+      "name": "Gym 12 Unlock",
+      "description": "Unlocks Gym 12 regardless of Rebirths",
+      "price": 449,
+      "forSale": true
+    }
+  ]
+}

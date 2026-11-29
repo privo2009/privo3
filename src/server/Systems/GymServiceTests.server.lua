@@ -218,28 +218,30 @@ do
 	check("A2: 환생 0 ~ 16 → 열린 기구 0 1 2 3 4 5 6 7 8 9 9 10 10 11 11 12 12", table.concat(opened, " ") == "0 1 2 3 4 5 6 7 8 9 9 10 10 11 11 12 12",
 		table.concat(opened, " "))
 
-	-- 선해금 상품: 1 ~ 8 등록(ID 있음) · 9 ~ 12 ID nil → 상품 표에 없다(프롬프트 · 구매 · 지급 없음) · 가격은 가격표
-	local registered, pending = true, true
+	-- 선해금 상품: 1 ~ 12 전부 등록(#51 — 9 ~ 12 API 등록) · 규칙 "ID nil이면 상품 표에 없다"는 가짜 ID 표로 잰다(아래 rows)
+	local registered = true
 	for i = 1, REBIRTH_COUNT do
 		local key = "gymUnlock" .. i
 		local def = ShopConfig.get(key)
-		if i <= 8 then
-			registered = registered and def ~= nil and ShopConfig.isRegistered(key) and def.id == ShopConfig.PRODUCT_IDS[key]
-		else
-			pending = pending and def == nil and not ShopConfig.isRegistered(key) and ShopConfig.PRODUCT_IDS[key] == nil
-				and (ShopConfig.GYM_UNLOCK_NEW_IDS :: any)[key] == nil and ShopConfig.gymUnlockIndex(key) == i
-		end
+		registered = registered and def ~= nil and ShopConfig.isRegistered(key) and def.id == ShopConfig.PRODUCT_IDS[key]
+			and ShopConfig.gymUnlockIndex(key) == i and def.effect.gymIndex == i
 	end
-	check("A2 상품: 선해금 1 ~ 8 등록 · 9 ~ 12 ID nil → 상품 표에 없다(GYM_UNLOCKS 8개)", registered and pending and #ShopConfig.GYM_UNLOCKS == 8)
+	local fake8 = {} -- 1 ~ 8만 ID가 있는 가짜 표(#51 전 모양)
+	for i = 1, 8 do
+		fake8["gymUnlock" .. i] = 9000 + i
+	end
+	local rows8 = ShopConfig.gymUnlockRows(fake8, {})
+	check("A2 상품: 선해금 1 ~ 12 등록(GYM_UNLOCKS 12개) · 가짜 표(9 ~ 12 ID nil) → 9 ~ 12 줄 없음(8줄)",
+		registered and #ShopConfig.GYM_UNLOCKS == 12 and #rows8 == 8 and rows8[8].key == "gymUnlock8")
 	check("A2 상품: 가격 TEMP 29 · 39 · 49 · 69 · 79 · 99 · 129 · 149 · 199 · 249 · 299 · 449(공허 799 아래)",
 		table.concat(ShopConfig.GYM_UNLOCK_PRICES, " ") == "29 39 49 69 79 99 129 149 199 249 299 449" and GymConfig.getRobuxPrice(VOID or COUNT) == 799)
-	-- ID가 들어오면 같은 줄 규칙으로 상품 표에 들어간다(가짜 ID 표로 — 실제 표는 그대로)
-	local rows = ShopConfig.gymUnlockRows(ShopConfig.PRODUCT_IDS, { gymUnlock12 = 777 })
+	-- ID가 들어오면 같은 줄 규칙으로 상품 표에 들어간다(가짜 ID 표로 — 실제 표와 따로)
+	local rows = ShopConfig.gymUnlockRows(fake8, { gymUnlock12 = 777 })
 	local last = rows[#rows]
 	check("A2 상품: ID가 들어오면 그 줄이 생긴다(gymUnlock12 · 기구 12 · 449 R$) · 없으면 8줄",
 		#rows == 9 and last.key == "gymUnlock12" and last.id == 777 and last.gymIndex == 12 and last.price == 449
-		and #ShopConfig.gymUnlockRows(ShopConfig.PRODUCT_IDS, {}) == 8)
-	-- 구매 요청: 등록 전 상품 키는 판정에서 거부(invalid_key — 프롬프트를 띄우지 않는다)
+		and #ShopConfig.gymUnlockRows(fake8, {}) == 8)
+	-- 구매 요청: 등록 전 상품 키는 판정에서 거부(invalid_key — 프롬프트를 띄우지 않는다). #51부터 9가 실제로 등록돼 가짜 표(9 없음)로 잰다
 	local PurchaseRequestService = require(ServerScriptService.Server.Systems.PurchaseRequestService)
 	local MarketplaceGateway = require(ServerScriptService.Server.Systems.MarketplaceGateway)
 	local sent = {}
@@ -257,9 +259,12 @@ do
 		send = function(_p, payload)
 			table.insert(sent, payload)
 		end,
+		catalog = { get = function(key: string)
+			return if key == "gymUnlock9" then nil else ShopConfig.get(key)
+		end },
 	})
 	local res = handler.onRequest({ Name = "GymTest", UserId = 802 } :: any, { key = "gymUnlock9" }, 0)
-	check("A2 상품: 등록 전 선해금(gymUnlock9) 구매 요청 → invalid_key 거부", res.ok == false and res.reason == PurchaseRequestService.REASON_INVALID_KEY,
+	check("A2 상품: 등록 전 선해금(gymUnlock9 — 가짜 표) 구매 요청 → invalid_key 거부", res.ok == false and res.reason == PurchaseRequestService.REASON_INVALID_KEY,
 		tostring(res.reason))
 	-- 모델 자리: 발판 윗면 위(모델 높이 4면 가운데가 윗면 + 2)
 	local top = positions[1].Y + GymLayout.SIZE.Y / 2
