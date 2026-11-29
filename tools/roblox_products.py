@@ -8,7 +8,8 @@
 
 규칙
 - 목록 원본: tools/products.json(가격 원본은 ShopConfig · 이름 · 설명 원본은 Strings shop.<key> en — 손으로 맞춘다).
-- 바꾸는 것은 가격 · 판매 여부뿐이다. 이름 · 설명이 다르면 "참고"로만 보고한다(--sync-text를 줄 때만 바꾼다).
+- 바꾸는 것은 가격 · 판매 여부뿐이다. 이름 · 설명이 다르면 "참고"로만 보고한다(--sync-text를 줄 때만 바꾸고, 다시 읽기에서 이름 · 설명도 잰다).
+- Roblox 텍스트 필터가 이름 · 설명을 가리면(# 만 남음) 요청은 성공해도 글이 바뀌지 않는다 — 비교 [필터] 줄 · 다시 읽기 실패로 알린다(#52).
 - id가 null인 줄: 같은 이름의 상품이 이미 있으면 그 ID를 쓴다(새로 만들지 않는다 — 두 번 돌려도 하나). 없으면 만든다.
 - 목록에 없는 대시보드 상품은 건드리지 않고 보고만 한다.
 - 키: 환경 변수 ROBLOX_API_KEY에서만 읽고 요청 헤더 x-api-key로만 보낸다. 어디에도 출력 · 저장하지 않는다
@@ -192,6 +193,8 @@ def make_plan(cfg: dict, remote: dict, sync_text: bool) -> tuple[list[dict], lis
             if e.get("description") is not None and (r["description"] or "") != e["description"]:
                 text_diff.append(("description", r["description"], e["description"]))
             for field, now, want in text_diff:
+                if filtered(now):
+                    notes.append(f"[필터] {KIND_LABEL[kind]} {key} {field}: 대시보드 {now!r} — Roblox 텍스트 필터가 가렸다(문구를 바꿔야 한다)")
                 if sync_text:
                     fields[field] = want
                 else:
@@ -234,7 +237,12 @@ def save_ids(cfg: dict, ids: dict) -> None:
         PRODUCTS_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def verify(cfg: dict, remote: dict) -> list[str]:
+def filtered(text) -> bool:
+    """Roblox 텍스트 필터가 가린 글(# 만 남음)."""
+    return bool(text) and set(text.replace(" ", "")) == {"#"}
+
+
+def verify(cfg: dict, remote: dict, check_text: bool = False) -> list[str]:
     bad = []
     for kind in (KIND_PASS, KIND_PRODUCT):
         by_id = {r["id"]: r for r in remote[kind]}
@@ -247,6 +255,11 @@ def verify(cfg: dict, remote: dict) -> list[str]:
                 bad.append(f"{e['key']}: forSale {r['forSale']} ≠ {e['forSale']}")
             if e["forSale"] and r["price"] != e["price"]:
                 bad.append(f"{e['key']}: price {r['price']} ≠ {e['price']}")
+            for field in ("name", "description"):
+                if filtered(r[field]):
+                    bad.append(f"{e['key']}: {field}가 Roblox 텍스트 필터에 가려졌다({r[field]!r}) — 문구를 바꿔야 한다")
+                elif check_text and e.get(field) is not None and (r[field] or "") != e[field]:
+                    bad.append(f"{e['key']}: {field} {r[field]!r} ≠ {e[field]!r}")
     return bad
 
 
@@ -320,8 +333,9 @@ def main() -> int:
     except ApiError as e:
         print(f"다시 읽기 실패: {e}", file=sys.stderr)
         return 1
-    bad = verify(cfg, remote)
-    print("다시 읽기 확인: " + ("목록 파일과 같다(가격 · 판매 여부 · ID)" if not bad else f"다른 곳 {len(bad)}"))
+    bad = verify(cfg, remote, args.sync_text)
+    what = "가격 · 판매 여부 · ID" + (" · 이름 · 설명" if args.sync_text else "")
+    print("다시 읽기 확인: " + (f"목록 파일과 같다({what})" if not bad else f"다른 곳 {len(bad)}"))
     for b in bad:
         print("  " + b)
     return 0 if not bad else 1

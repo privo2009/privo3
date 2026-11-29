@@ -82,15 +82,16 @@ do
 	check("실행: 자동으로 고치지 않는다(ShopConfig 가격 그대로)", priceOf("blox2x") == before)
 end
 
--- 3. 실제 표: 등록된 상품 = 46개 전부(지시서 #17 — ID 0 없음 · #37 x2 Rebirths 빠짐 · #51 8개 더함) ------------------------------------------
+-- 3. 실제 표: 상품 표 전부 ID가 있다(지시서 #17 — ID 0 없음 · #52 개수는 설정에서 센다) ------------------------------------------
 do
-	local n = 0
+	local n, total = 0, 0
 	for _, def in pairs(ShopConfig.Products) do
+		total += 1
 		if def.id > 0 then
 			n += 1
 		end
 	end
-	check("실제 ShopConfig: 46개 전부 ID가 있다(서버 시작 대조 대상 · #37 다 — x2 Rebirths 빠짐 · #51 8개)", n == 46, tostring(n))
+	check("실제 ShopConfig: 상품 표 전부 ID가 있다(서버 시작 대조 대상 · #52 설정에서 셈)", total > 0 and n == total, n .. "/" .. total)
 end
 
 print(string.format("[ShopPriceCheckTests] %d passed, %d failed", passed, failed))

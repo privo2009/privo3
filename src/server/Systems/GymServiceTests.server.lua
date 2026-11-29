@@ -232,7 +232,7 @@ do
 	end
 	local rows8 = ShopConfig.gymUnlockRows(fake8, {})
 	check("A2 상품: 선해금 1 ~ 12 등록(GYM_UNLOCKS 12개) · 가짜 표(9 ~ 12 ID nil) → 9 ~ 12 줄 없음(8줄)",
-		registered and #ShopConfig.GYM_UNLOCKS == 12 and #rows8 == 8 and rows8[8].key == "gymUnlock8")
+		registered and #ShopConfig.GYM_UNLOCKS == #ShopConfig.GYM_UNLOCK_PRICES and #rows8 == 8 and rows8[8].key == "gymUnlock8")
 	check("A2 상품: 가격 TEMP 29 · 39 · 49 · 69 · 79 · 99 · 129 · 149 · 199 · 249 · 299 · 449(공허 799 아래)",
 		table.concat(ShopConfig.GYM_UNLOCK_PRICES, " ") == "29 39 49 69 79 99 129 149 199 249 299 449" and GymConfig.getRobuxPrice(VOID or COUNT) == 799)
 	-- ID가 들어오면 같은 줄 규칙으로 상품 표에 들어간다(가짜 ID 표로 — 실제 표와 따로)

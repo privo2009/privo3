@@ -109,14 +109,22 @@ local function count(kind: string): number
 	end
 	return n
 end
-check("ShopConfig: 게임패스 12 + 새 경제 4 + 계단 10 · 개발자 상품 8 + 운동기구 선해금 12 · ID 전부 등록(지시서 #17 — 0 없음 · #37 다: x2 Rebirths 빠짐 · #51 8개)", function()
+-- 개수는 설정에서 센다(#52 — 숫자를 적지 않는다): 게임패스 = 상점 순서 + 계단 · 개발자 상품 = ID 표 · 선해금 = 가격표 칸 전부 등록
+local function tableCount(t: { [any]: any }): number
+	local n = 0
+	for _ in pairs(t) do
+		n += 1
+	end
+	return n
+end
+check("ShopConfig: 게임패스 = 상점 순서 + 계단 10 · 개발자 상품 = ID 표 · 선해금 = 가격표 칸 · ID 전부 등록(#17 — 0 없음 · #52 설정에서 셈)", function()
 	for _, def in pairs(ShopConfig.Products) do
 		if def.id <= 0 or not ShopConfig.isRegistered(def.key) then
 			return false
 		end
 	end
-	return count("gamepass") == 26 and count("product") == 20 and #ShopConfig.STRENGTH_TIERS == 10 and #ShopConfig.GYM_UNLOCKS == 12
-		and #ShopConfig.GAMEPASS_ORDER == 16
+	return count("gamepass") == #ShopConfig.GAMEPASS_ORDER + #ShopConfig.STRENGTH_TIERS and count("product") == tableCount(ShopConfig.PRODUCT_IDS)
+		and #ShopConfig.STRENGTH_TIERS == 10 and #ShopConfig.GYM_UNLOCKS == #ShopConfig.GYM_UNLOCK_PRICES
 end)
 check("ShopConfig: 가격이 사람 결정 목록(2026-10-30 대시보드 가격 — 계단 32x부터 바뀜 · #42 운동기구 선해금 2 ~ 8 TEMP)과 같다", function()
 	-- #37 다: rebirth2x 빠짐 · #42 A2: 선해금 가격을 12칸에 다시 펼침(2 ~ 8 바뀜 — 대시보드 가격 바꾸기는 사람)
@@ -188,7 +196,7 @@ check("ShopConfig.validate 거부(지시서 #17): ID 0 · 게임패스 키가 �
 	potion.id, pr.strengthPotion = potionId, potionId
 	return not ok1 and not ok2 and not ok3 and not ok4 and ShopConfig.validate()
 end)
-check("ShopConfig ID 표: 게임패스 26 · 개발자 상품 20 · 각 상품 id = 그 종류 표 값(#37 다 · #51 8개)", function()
+check("ShopConfig ID 표: 게임패스 · 개발자 상품 표 크기 = 상품 표의 그 종류 수 · 각 상품 id = 그 종류 표 값(#37 다 · #52 설정에서 셈)", function()
 	local ng, np = 0, 0
 	for _ in pairs(ShopConfig.GAMEPASS_IDS) do
 		ng += 1
@@ -202,7 +210,7 @@ check("ShopConfig ID 표: 게임패스 26 · 개발자 상품 20 · 각 상품 i
 			error(key)
 		end
 	end
-	return ng == 26 and np == 20
+	return ng == count("gamepass") and np == count("product")
 end)
 check("ShopConfig.rollCreditLuck(지시서 #17): 럭키 = 럭키 상품 luckMult · 슈퍼 = 슈퍼 상품 · 모르면 nil · 다르면 validate 거부", function()
 	local lucky = (ShopConfig.get("luckyRoll5") :: any).effect
